@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Willst du mein Valentin sein?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff0f3;
+      --bg-end: #ffe4ec;
+      --primary: #e63971;
+      --primary-hover: #d42d63;
+      --secondary: #ff85a2;
+      --heart: #e63971;
+      --heart-alt: #ff6b8a;
+      --text: #4a1942;
+      --text-light: #7a4070;
+      --white: #ffffff;
+      --nein-bg: #f5f5f5;
+      --nein-text: #999;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(160deg, var(--bg) 0%, var(--bg-end) 100%);
+      font-family: 'Quicksand', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating Hearts */
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -30px;
+      transform: rotate(-45deg);
+      pointer-events: none;
+      animation: float-up linear infinite;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: '';
+      position: absolute;
+      width: inherit;
+      height: inherit;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: calc(-1 * var(--size) / 2);
+      left: 0;
+    }
+
+    .heart::after {
+      left: calc(var(--size) / 2);
+      top: 0;
+    }
+
+    @keyframes float-up {
+      0% {
+        transform: rotate(-45deg) translateY(0) translateX(0);
+        opacity: 0;
+      }
+      5% {
+        opacity: var(--heart-opacity);
+      }
+      50% {
+        transform: rotate(-45deg) translateY(-50vh) translateX(20px);
+      }
+      90% {
+        opacity: var(--heart-opacity);
+      }
+      100% {
+        transform: rotate(-45deg) translateY(-110vh) translateX(-20px);
+        opacity: 0;
+      }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      max-width: 480px;
+      width: 90vw;
+      box-shadow: 0 8px 40px rgba(230, 57, 113, 0.12),
+                  0 2px 12px rgba(230, 57, 113, 0.06);
+      text-align: center;
+      animation: card-appear 0.8s ease-out;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+
+    @keyframes card-appear {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      animation: pulse-heart 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-heart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    .question {
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+      font-size: 2.5rem;
+      color: var(--text);
+      margin-bottom: 2rem;
+      line-height: 1.3;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      min-height: 60px;
+    }
+
+    #ja-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 16px 52px;
+      font-size: 1.2rem;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 20px rgba(230, 57, 113, 0.35);
+      letter-spacing: 0.5px;
+    }
+
+    #ja-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 30px rgba(230, 57, 113, 0.5);
+    }
+
+    #ja-btn:active {
+      transform: scale(0.98);
+    }
+
+    #nein-btn {
+      background: var(--nein-bg);
+      color: var(--nein-text);
+      border: 1px solid #e0e0e0;
+      padding: 14px 36px;
+      font-size: 1rem;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: nowrap;
+    }
+
+    /* Reveal Section */
+    .reveal {
+      display: none;
+      text-align: center;
+      max-width: 500px;
+      width: 90vw;
+      position: relative;
+    }
+
+    .reveal.active {
+      display: block;
+      animation: reveal-in 0.8s ease-out;
+    }
+
+    @keyframes reveal-in {
+      from {
+        opacity: 0;
+        transform: scale(0.8) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .confetti-heart {
+      position: absolute;
+      transform: rotate(-45deg);
+      animation: confetti-burst var(--duration) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      pointer-events: none;
+    }
+
+    .confetti-heart::before,
+    .confetti-heart::after {
+      content: '';
+      position: absolute;
+      width: inherit;
+      height: inherit;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .confetti-heart::before {
+      top: calc(-1 * var(--size) / 2);
+      left: 0;
+    }
+
+    .confetti-heart::after {
+      left: calc(var(--size) / 2);
+      top: 0;
+    }
+
+    @keyframes confetti-burst {
+      0% {
+        transform: rotate(-45deg) translate(0, 0) scale(0);
+        opacity: 1;
+      }
+      15% {
+        transform: rotate(-45deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: rotate(var(--r)) translate(var(--x), var(--y)) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .image-placeholder {
+      width: 300px;
+      height: 300px;
+      margin: 0 auto 2rem;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 40px rgba(230, 57, 113, 0.25);
+      overflow: hidden;
+      animation: image-pop 0.6s 0.3s ease-out both;
+    }
+
+    .image-placeholder .placeholder-emoji {
+      font-size: 5rem;
+      line-height: 1;
+    }
+
+    /* When using a real image, add it as an <img> inside .image-placeholder */
+    .image-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes image-pop {
+      from {
+        transform: scale(0) rotate(-10deg);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    .reveal-message {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.5;
+      animation: message-fade 0.6s 0.8s ease-out both;
+    }
+
+    @keyframes message-fade {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .card {
+        padding: 2.5rem 1.5rem;
+      }
+
+      .question {
+        font-size: 1.8rem;
+      }
+
+      .card-icon {
+        font-size: 3rem;
+      }
+
+      .button-group {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      #ja-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.15rem;
+      }
+
+      #nein-btn {
+        width: 100%;
+        padding: 14px;
+      }
+
+      .image-placeholder {
+        width: 250px;
+        height: 250px;
+      }
+
+      .reveal-message {
+        font-size: 1.3rem;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .heart {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-hearts" aria-hidden="true"></div>
+
+  <main class="container">
+    <div class="card" id="card">
+      <div class="card-icon" aria-hidden="true">&#x1F49D;</div>
+      <h1 class="question">Willst du mein Valentin sein?</h1>
+      <div class="button-group">
+        <button id="ja-btn" type="button">Ja!</button>
+        <button id="nein-btn" type="button">Nein</button>
+      </div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="confetti-container" id="confetti" aria-hidden="true"></div>
+      <div class="reveal-content">
+        <div class="image-placeholder" id="image-placeholder">
+          <!-- Ersetze den Platzhalter mit: <img src="dein-foto.jpg" alt="Wir"> -->
+          <span class="placeholder-emoji" aria-hidden="true">&#x1F495;</span>
+        </div>
+        <p class="reveal-message">Ich wusste es!<br>Du machst mich zum<br>gl&uuml;cklichsten Menschen!</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const card = document.getElementById('card');
+      const jaBtn = document.getElementById('ja-btn');
+      const neinBtn = document.getElementById('nein-btn');
+      const reveal = document.getElementById('reveal');
+      const confettiContainer = document.getElementById('confetti');
+
+      // --- Floating Hearts ---
+      function createFloatingHearts() {
+        const container = document.querySelector('.floating-hearts');
+        const colors = ['var(--heart)', 'var(--heart-alt)', 'var(--secondary)'];
+
+        for (let i = 0; i < 15; i++) {
+          const heart = document.createElement('div');
+          heart.classList.add('heart');
+          const size = 12 + Math.random() * 20;
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          heart.style.cssText = `
+            left: ${Math.random() * 100}%;
+            width: ${size}px;
+            height: ${size}px;
+            --size: ${size}px;
+            --heart-opacity: ${0.1 + Math.random() * 0.2};
+            background: ${color};
+            animation-duration: ${10 + Math.random() * 10}s;
+            animation-delay: ${-Math.random() * 15}s;
+          `;
+          container.appendChild(heart);
+        }
+      }
+
+      // --- "Nein" Button Escape ---
+      let neinAttempts = 0;
+      const funnyMessages = [
+        'Nein',
+        'Wirklich?',
+        'Sicher?',
+        'Bitte nicht!',
+        'Denk nochmal!',
+        'Falsche Taste!',
+        'Keine Chance!',
+        'Niemals!',
+        '...',
+      ];
+
+      function escapeNein() {
+        neinAttempts++;
+        const msgIndex = Math.min(neinAttempts, funnyMessages.length - 1);
+        neinBtn.textContent = funnyMessages[msgIndex];
+
+        if (neinAttempts === 1) {
+          const rect = neinBtn.getBoundingClientRect();
+          neinBtn.style.position = 'fixed';
+          neinBtn.style.left = rect.left + 'px';
+          neinBtn.style.top = rect.top + 'px';
+          neinBtn.style.zIndex = '1000';
+          neinBtn.style.margin = '0';
+          neinBtn.style.width = 'auto';
+        }
+
+        const btnWidth = neinBtn.offsetWidth;
+        const btnHeight = neinBtn.offsetHeight;
+        const pad = 20;
+        const maxX = window.innerWidth - btnWidth - pad;
+        const maxY = window.innerHeight - btnHeight - pad;
+        const currentX = parseFloat(neinBtn.style.left) || 0;
+        const currentY = parseFloat(neinBtn.style.top) || 0;
+
+        let newX, newY, attempts = 0;
+        do {
+          newX = pad + Math.random() * Math.max(0, maxX - pad);
+          newY = pad + Math.random() * Math.max(0, maxY - pad);
+          attempts++;
+        } while (
+          attempts < 20 &&
+          Math.abs(newX - currentX) < 100 &&
+          Math.abs(newY - currentY) < 100
+        );
+
+        neinBtn.style.left = newX + 'px';
+        neinBtn.style.top = newY + 'px';
+
+        const scale = Math.max(0.6, 1 - neinAttempts * 0.04);
+        neinBtn.style.transform = 'scale(' + scale + ')';
+      }
+
+      neinBtn.addEventListener('mouseover', escapeNein);
+      neinBtn.addEventListener('focus', escapeNein);
+      neinBtn.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        escapeNein();
+      }, { passive: false });
+
+      window.addEventListener('resize', function () {
+        if (neinAttempts > 0) {
+          const btnWidth = neinBtn.offsetWidth;
+          const btnHeight = neinBtn.offsetHeight;
+          const pad = 20;
+          let x = parseFloat(neinBtn.style.left) || 0;
+          let y = parseFloat(neinBtn.style.top) || 0;
+          x = Math.min(x, window.innerWidth - btnWidth - pad);
+          y = Math.min(y, window.innerHeight - btnHeight - pad);
+          x = Math.max(pad, x);
+          y = Math.max(pad, y);
+          neinBtn.style.left = x + 'px';
+          neinBtn.style.top = y + 'px';
+        }
+      });
+
+      // --- "Ja" Button → Reveal ---
+      jaBtn.addEventListener('click', function () {
+        jaBtn.disabled = true;
+        neinBtn.style.display = 'none';
+
+        card.style.transform = 'scale(0.9)';
+        card.style.opacity = '0';
+
+        setTimeout(function () {
+          card.style.display = 'none';
+          reveal.classList.add('active');
+          launchHeartBurst();
+        }, 500);
+      });
+
+      // --- Heart Burst Confetti ---
+      function launchHeartBurst() {
+        const colors = ['#e63971', '#ff85a2', '#ff6b8a', '#ffb3c6', '#c2185b', '#f48fb1'];
+
+        for (let i = 0; i < 60; i++) {
+          const heart = document.createElement('div');
+          heart.classList.add('confetti-heart');
+
+          const size = 6 + Math.random() * 14;
+          const angle = (Math.random() * 360) * (Math.PI / 180);
+          const distance = 80 + Math.random() * 350;
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance - 150;
+          const rotation = (Math.random() * 720 - 360) + 'deg';
+          const duration = 1.2 + Math.random() * 1.8;
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          const delay = Math.random() * 0.3;
+
+          heart.style.cssText = `
+            --x: ${x}px;
+            --y: ${y}px;
+            --r: ${rotation};
+            --size: ${size}px;
+            --duration: ${duration}s;
+            width: ${size}px;
+            height: ${size}px;
+            background: ${color};
+            left: 50%;
+            top: 50%;
+            animation-delay: ${delay}s;
+          `;
+
+          confettiContainer.appendChild(heart);
+
+          setTimeout(function () {
+            heart.remove();
+          }, (duration + delay) * 1000 + 100);
+        }
+      }
+
+      // --- Init ---
+      document.addEventListener('DOMContentLoaded', createFloatingHearts);
+      if (document.readyState !== 'loading') {
+        createFloatingHearts();
+      }
+    })();
+  </script>
+</body>
+</html>
